@@ -1,0 +1,193 @@
+{% extends "admin/base.html" %}
+{% block title %}إدارة الأقسام{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-1 fw-bold">إدارة الأقسام</h5>
+        <p class="text-muted mb-0" style="font-size:13px;">
+            إجمالي {{ categories|length }} قسم
+        </p>
+    </div>
+    <a href="{{ url_for('admin.add_category') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>
+        إضافة قسم جديد
+    </a>
+</div>
+
+<!-- Categories Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-layer-group me-2 text-primary"></i>قائمة الأقسام</span>
+        <small class="text-muted">اسحب للترتيب</small>
+    </div>
+    <div class="card-body p-0">
+        {% if categories %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="40"></th>
+                        <th>القسم</th>
+                        <th>المنتجات</th>
+                        <th>الترتيب</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="categoriesList">
+                    {% for cat in categories %}
+                    <tr data-id="{{ cat.id }}">
+                        <!-- Drag Handle -->
+                        <td>
+                            <span class="drag-handle">
+                                <i class="fas fa-grip-vertical"></i>
+                            </span>
+                        </td>
+
+                        <!-- Category Info -->
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                {% if cat.image %}
+                                    <img src="{{ get_image_url(cat.image) }}"
+                                         style="width:50px;height:50px;border-radius:10px;object-fit:cover;">
+                                {% else %}
+                                    <div style="width:50px;height:50px;border-radius:10px;background:linear-gradient(135deg,#f0f2f5,#e2e8f0);display:flex;align-items:center;justify-content:center;font-size:24px;">
+                                        {{ cat.icon or '🍽️' }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold" style="font-size:14px;">{{ cat.name_ar }}</div>
+                                    <div class="text-muted" style="font-size:12px;">{{ cat.name_en }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Products Count -->
+                        <td>
+                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2" style="border-radius:20px;">
+                                {{ cat.products.count() }} منتج
+                            </span>
+                        </td>
+
+                        <!-- Order -->
+                        <td>
+                            <span class="text-muted" style="font-size:13px;">{{ cat.order }}</span>
+                        </td>
+
+                        <!-- Status Toggle -->
+                        <td>
+                            <div class="form-check form-switch">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    style="width:40px;height:20px;cursor:pointer;"
+                                    {{ 'checked' if cat.is_active }}
+                                    onchange="toggleCategory({{ cat.id }}, this)"
+                                >
+                            </div>
+                        </td>
+
+                        <!-- Actions -->
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin.edit_category', id=cat.id) }}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST"
+                                      action="{{ url_for('admin.delete_category', id=cat.id) }}"
+                                      onsubmit="return confirmDelete(event, '{{ cat.name_ar }}')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-layer-group fa-4x text-muted mb-3" style="opacity:0.3;"></i>
+            <h5 class="text-muted">لا توجد أقسام بعد</h5>
+            <p class="text-muted">ابدأ بإضافة أول قسم للمنيو</p>
+            <a href="{{ url_for('admin.add_category') }}" class="btn btn-primary mt-2">
+                <i class="fas fa-plus me-2"></i>إضافة قسم
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Toggle Category Status
+function toggleCategory(id, checkbox) {
+    fetch(`/admin/categories/toggle/${id}`, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message, 'success');
+        } else {
+            checkbox.checked = !checkbox.checked;
+            showToast('حدث خطأ', 'error');
+        }
+    });
+}
+
+// Confirm Delete
+function confirmDelete(event, name) {
+    if (!confirm(`هل أنت متأكد من حذف قسم "${name}"؟\n⚠️ سيتم حذف جميع المنتجات المرتبطة به!`)) {
+        event.preventDefault();
+        return false;
+    }
+    return true;
+}
+
+// Drag & Drop Sorting
+const tbody = document.getElementById('categoriesList');
+if (tbody) {
+    Sortable.create(tbody, {
+        handle: '.drag-handle',
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        onEnd: function() {
+            const rows = tbody.querySelectorAll('tr');
+            const orderData = [];
+            rows.forEach((row, index) => {
+                orderData.push({
+                    id: parseInt(row.dataset.id),
+                    order: index + 1
+                });
+            });
+
+            fetch('/admin/categories/reorder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({order: orderData})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('تم حفظ الترتيب ✅', 'success');
+                }
+            });
+        }
+    });
+}
+</script>
+{% endblock %}

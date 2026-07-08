@@ -1,0 +1,292 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-1 fw-bold">{{ page_title }}</h5>
+        <p class="text-muted mb-0" style="font-size:13px;">
+            {{ 'تعديل بيانات المنتج' if product is defined else 'إضافة منتج جديد للمنيو' }}
+        </p>
+    </div>
+    <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right me-2"></i>العودة للمنتجات
+    </a>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+<div class="row g-4">
+
+    <!-- Main Form -->
+    <div class="col-lg-8">
+
+        <!-- Basic Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2 text-primary"></i>
+                المعلومات الأساسية
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            اسم المنتج بالعربية <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="name_ar" class="form-control"
+                               placeholder="مثال: كباب مشوي"
+                               value="{{ product.name_ar if product is defined else '' }}"
+                               required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            اسم المنتج بالإنجليزية <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="name_en" class="form-control"
+                               placeholder="Example: Grilled Kebab"
+                               value="{{ product.name_en if product is defined else '' }}"
+                               required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">الوصف بالعربية</label>
+                        <textarea name="description_ar" class="form-control" rows="3"
+                                  placeholder="وصف المنتج بالعربية">{{ product.description_ar if product is defined and product.description_ar else '' }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">الوصف بالإنجليزية</label>
+                        <textarea name="description_en" class="form-control" rows="3"
+                                  placeholder="Product description in English">{{ product.description_en if product is defined and product.description_en else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price & Category -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-tag me-2 text-success"></i>
+                السعر والتصنيف
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            السعر <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" name="price" class="form-control"
+                                   placeholder="0.00" step="0.01" min="0"
+                                   value="{{ product.price if product is defined else '' }}"
+                                   required>
+                            <span class="input-group-text">{{ settings.currency }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">السعر القديم (للخصم)</label>
+                        <div class="input-group">
+                            <input type="number" name="old_price" class="form-control"
+                                   placeholder="0.00" step="0.01" min="0"
+                                   value="{{ product.old_price if product is defined and product.old_price else '' }}">
+                            <span class="input-group-text">{{ settings.currency }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">الترتيب</label>
+                        <input type="number" name="order" class="form-control"
+                               min="0"
+                               value="{{ product.order if product is defined else 0 }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            القسم <span class="text-danger">*</span>
+                        </label>
+                        <select name="category_id" class="form-select" required>
+                            <option value="">-- اختر القسم --</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}"
+                                {{ 'selected' if product is defined and product.category_id == cat.id }}>
+                                {{ cat.icon }} {{ cat.name_ar }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">السعرات الحرارية</label>
+                        <input type="text" name="calories" class="form-control"
+                               placeholder="مثال: 450 Kcal"
+                               value="{{ product.calories if product is defined and product.calories else '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">وقت التحضير</label>
+                        <input type="text" name="preparation_time" class="form-control"
+                               placeholder="مثال: 15 دقيقة"
+                               value="{{ product.preparation_time if product is defined and product.preparation_time else '' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-sliders-h me-2 text-warning"></i>
+                إعدادات المنتج
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-check form-switch p-3 border rounded-3">
+                            <input class="form-check-input" type="checkbox"
+                                   name="is_available" id="isAvailable"
+                                   style="width:45px;height:22px;"
+                                   {{ 'checked' if not product is defined or product.is_available }}>
+                            <label class="form-check-label fw-bold me-3" for="isAvailable">
+                                <i class="fas fa-check-circle text-success me-1"></i>
+                                متاح للطلب
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check form-switch p-3 border rounded-3">
+                            <input class="form-check-input" type="checkbox"
+                                   name="is_featured" id="isFeatured"
+                                   style="width:45px;height:22px;"
+                                   {{ 'checked' if product is defined and product.is_featured }}>
+                            <label class="form-check-label fw-bold me-3" for="isFeatured">
+                                <i class="fas fa-star text-warning me-1"></i>
+                                منتج مميز
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check form-switch p-3 border rounded-3">
+                            <input class="form-check-input" type="checkbox"
+                                   name="is_daily_offer" id="isDailyOffer"
+                                   style="width:45px;height:22px;"
+                                   {{ 'checked' if product is defined and product.is_daily_offer }}>
+                            <label class="form-check-label fw-bold me-3" for="isDailyOffer">
+                                <i class="fas fa-fire text-danger me-1"></i>
+                                عرض يومي
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary px-5">
+                <i class="fas fa-save me-2"></i>
+                {{ 'حفظ التعديلات' if product is defined else 'إضافة المنتج' }}
+            </button>
+            <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary px-4">
+                إلغاء
+            </a>
+        </div>
+    </div>
+
+    <!-- Image Upload Sidebar -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-image me-2 text-primary"></i>
+                صورة المنتج
+            </div>
+            <div class="card-body text-center p-4">
+                <!-- Preview -->
+                <div class="image-preview-container mx-auto mb-3"
+                     style="width:180px;height:180px;border-radius:16px;"
+                     onclick="document.getElementById('imageInput').click()">
+                    <img id="productPreview"
+                         src="{{ get_image_url(product.image) if product is defined and product.image else '' }}"
+                         style="width:100%;height:100%;object-fit:cover;display:{{ 'block' if product is defined and product.image else 'none' }};">
+                    <div id="previewPlaceholder"
+                         style="display:{{ 'none' if product is defined and product.image else 'flex' }};flex-direction:column;align-items:center;gap:8px;color:#718096;">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <small>اضغط لرفع صورة</small>
+                    </div>
+                </div>
+
+                <input type="file" name="image" id="imageInput"
+                       accept="image/*" style="display:none;"
+                       onchange="previewProductImage(this)">
+
+                <button type="button" class="btn btn-outline-primary btn-sm mb-2"
+                        onclick="document.getElementById('imageInput').click()">
+                    <i class="fas fa-upload me-1"></i>
+                    اختيار صورة
+                </button>
+
+                {% if product is defined and product.image %}
+                <div class="mt-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="remove_image" id="removeImage">
+                        <label class="form-check-label text-danger" for="removeImage" style="font-size:12px;">
+                            حذف الصورة الحالية
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+
+                <p class="text-muted mt-2 mb-0" style="font-size:11px;">
+                    PNG, JPG, WEBP<br>حجم أقصى 5MB<br>يُنصح بـ 800×800 بكسل
+                </p>
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-lightbulb me-2 text-warning"></i>
+                نصائح
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0" style="font-size:13px;color:#718096;">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        استخدم صور عالية الجودة
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        الصور المربعة تظهر أفضل
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        أضف وصفاً جذاباً للمنتج
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        السعر القديم يُظهر نسبة الخصم
+                    </li>
+                    <li>
+                        <i class="fas fa-check text-success me-2"></i>
+                        المنتجات المميزة تظهر أولاً
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewProductImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('productPreview');
+            const placeholder = document.getElementById('previewPlaceholder');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

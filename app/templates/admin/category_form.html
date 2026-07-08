@@ -1,0 +1,190 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-1 fw-bold">{{ page_title }}</h5>
+        <p class="text-muted mb-0" style="font-size:13px;">
+            {{ 'تعديل بيانات القسم' if category is defined else 'إضافة قسم جديد للمنيو' }}
+        </p>
+    </div>
+    <a href="{{ url_for('admin.categories') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-right me-2"></i>
+        العودة للأقسام
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Form -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-edit me-2 text-primary"></i>
+                بيانات القسم
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+
+                    <!-- Names Row -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                اسم القسم بالعربية <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="name_ar" class="form-control"
+                                   placeholder="مثال: المشويات"
+                                   value="{{ category.name_ar if category is defined else '' }}"
+                                   required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                اسم القسم بالإنجليزية <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="name_en" class="form-control"
+                                   placeholder="Example: Grills"
+                                   value="{{ category.name_en if category is defined else '' }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- Descriptions Row -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">الوصف بالعربية</label>
+                            <textarea name="description_ar" class="form-control"
+                                      rows="3"
+                                      placeholder="وصف القسم بالعربية (اختياري)">{{ category.description_ar if category is defined and category.description_ar else '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الوصف بالإنجليزية</label>
+                            <textarea name="description_en" class="form-control"
+                                      rows="3"
+                                      placeholder="Category description in English (optional)">{{ category.description_en if category is defined and category.description_en else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Icon & Order -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">أيقونة القسم (Emoji)</label>
+                            <input type="text" name="icon" class="form-control"
+                                   placeholder="🍽️"
+                                   value="{{ category.icon if category is defined else '🍽️' }}">
+                            <small class="text-muted">مثال: 🔥 🥗 🍕 🥤 🍰</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الترتيب</label>
+                            <input type="number" name="order" class="form-control"
+                                   min="0" value="{{ category.order if category is defined else 0 }}">
+                            <small class="text-muted">رقم أصغر = يظهر أولاً</small>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="mb-3">
+                        <label class="form-label">صورة القسم</label>
+                        <input type="file" name="image" class="form-control"
+                               accept="image/*"
+                               onchange="previewImage(this, 'categoryPreview')">
+                        <small class="text-muted">PNG, JPG, WEBP - حجم أقصى 5MB</small>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox"
+                                   name="is_active" id="isActive"
+                                   style="width:50px;height:25px;"
+                                   {{ 'checked' if not category is defined or category.is_active }}>
+                            <label class="form-check-label fw-bold me-2" for="isActive">
+                                القسم نشط ومرئي في المنيو
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>
+                            {{ 'حفظ التعديلات' if category is defined else 'إضافة القسم' }}
+                        </button>
+                        <a href="{{ url_for('admin.categories') }}" class="btn btn-outline-secondary px-4">
+                            إلغاء
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-image me-2 text-primary"></i>
+                معاينة الصورة
+            </div>
+            <div class="card-body text-center p-4">
+                <div class="image-preview-container mx-auto mb-3"
+                     style="width:150px;height:150px;border-radius:16px;"
+                     onclick="document.querySelector('[name=image]').click()">
+                    <img id="categoryPreview"
+                         src="{{ get_image_url(category.image) if category is defined and category.image else '' }}"
+                         style="width:100%;height:100%;object-fit:cover;display:{{ 'block' if category is defined and category.image else 'none' }};">
+                    <div id="previewPlaceholder"
+                         style="display:{{ 'none' if category is defined and category.image else 'flex' }};flex-direction:column;align-items:center;gap:8px;color:#718096;">
+                        <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                        <small>اضغط لرفع صورة</small>
+                    </div>
+                </div>
+                <p class="text-muted" style="font-size:12px;">
+                    اضغط على المربع لاختيار صورة
+                </p>
+            </div>
+        </div>
+
+        <!-- Icons Reference -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-smile me-2 text-warning"></i>
+                أيقونات مقترحة
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for emoji in ['🔥', '🥗', '🍕', '🍔', '🥤', '🍰', '🥩', '🍣',
+                                     '🍜', '🥪', '🍗', '🥘', '☕', '🧃', '🍦', '🥙'] %}
+                    <span class="emoji-btn"
+                          onclick="document.querySelector('[name=icon]').value='{{ emoji }}'"
+                          style="font-size:24px;cursor:pointer;padding:5px;border-radius:8px;transition:all 0.2s;"
+                          onmouseover="this.style.background='#f0f2f5'"
+                          onmouseout="this.style.background='transparent'">
+                        {{ emoji }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input, previewId) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById(previewId);
+            const placeholder = document.getElementById('previewPlaceholder');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

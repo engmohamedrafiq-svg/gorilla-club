@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="theme-color" content="{{ settings.primary_color or '#D4A853' }}">
+<link rel="icon" href="/static/images/favicon.ico">
+    <!-- SEO -->
+    <title>{{ settings.name_ar if lang == 'ar' else settings.name_en }} | المنيو</title>
+    <meta name="description" content="{{ settings.description_ar if lang == 'ar' else settings.description_en }}">
+    <meta property="og:title" content="{{ settings.name_ar if lang == 'ar' else settings.name_en }}">
+    <meta property="og:type" content="website">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: {{ settings.primary_color or '#D4A853' }};
+            --secondary: {{ settings.secondary_color or '#1a1a2e' }};
+            --accent: {{ settings.accent_color or '#e8b86d' }};
+            --bg: {{ settings.background_color or '#0f0f1a' }};
+            --text: {{ settings.text_color or '#ffffff' }};
+            --card-bg: rgba(255,255,255,0.05);
+            --card-border: rgba(255,255,255,0.08);
+            --muted: rgba(255,255,255,0.55);
+        }
+
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* ===== Header ===== */
+        .hero {
+            position: relative;
+            min-height: 280px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--bg) 100%);
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.3);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, var(--bg) 0%, transparent 60%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .restaurant-logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            margin-bottom: 12px;
+            box-shadow: 0 0 30px rgba(212,168,83,0.4);
+        }
+
+        .logo-placeholder {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 12px;
+            box-shadow: 0 0 30px rgba(212,168,83,0.4);
+        }
+
+        .restaurant-name {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text);
+            margin-bottom: 6px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .restaurant-desc {
+            font-size: 13px;
+            color: var(--muted);
+            max-width: 300px;
+            margin: 0 auto 12px;
+            line-height: 1.6;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-open {
+            background: rgba(72,187,120,0.2);
+            color: #68d391;
+            border: 1px solid rgba(72,187,120,0.3);
+        }
+
+        .status-closed {
+            background: rgba(252,129,129,0.2);
+            color: #fc8181;
+            border: 1px solid rgba(252,129,129,0.3);
+        }
+
+        /* ===== Topbar ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15,15,26,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 10px 15px;
+        }
+
+        .topbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* ===== Search ===== */
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 25px;
+            color: var(--text);
+            padding: 9px 40px 9px 15px;
+            font-size: 13px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 0 3px rgba(212,168,83,0.15);
+        }
+
+        .search-input::placeholder { color: var(--muted); }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        html[dir="rtl"] .search-icon { right: 13px; }
+        html[dir="ltr"] .search-icon { left: 13px; }
+
+        /* ===== Lang Toggle ===== */
+        .lang-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .lang-btn:hover {
+            background: var(--primary);
+            color: var(--secondary);
+            border-color: var(--primary);
+        }
+
+        /* ===== Categories Filter ===== */
+        .categories-bar {
+            background: var(--bg);
+            padding: 12px 0;
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 57px;
+            z-index: 99;
+        }
+
+        .categories-scroll {
+            display: flex;
+            gap: 8px;
+            padding: 0 15px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .categories-scroll::-webkit-scrollbar { display: none; }
+
+        .cat-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border-radius: 25px;
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            background: var(--primary);
+            color: var(--secondary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* ===== Section Title ===== */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            margin-top: 25px;
+        }
+
+        .section-title h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .section-title .line {
+            flex: 1;
+            height: 1px;
+            background: var(--card-border);
+        }
+
+        .section-badge {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: var(--secondary);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* ===== Featured Products - Horizontal Scroll ===== */
+        .featured-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .featured-scroll::-webkit-scrollbar { display: none; }
+
+        .featured-card {
+            flex-shrink: 0;
+            width: 160px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .featured-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(212,168,83,0.2);
+        }
+
+        .featured-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+        }
+
+        .featured-card-img-placeholder {
+            width: 100%;
+            height: 110px;
+            background: linear-gradient(135deg, var(--secondary), var(--bg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .featured-card-body {
+            padding: 10px;
+        }
+
+        .featured-card-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .featured-card-price {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* ===== Product Cards - Grid ===== */
+        .products-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(212,168,83,0.15);
+            transform: translateY(-1px);
+        }
+
+        .product-card-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        html[dir="rtl"] .product-card-img { border-radius: 0 16px 16px 0; }
+        html[dir="ltr"] .product-card-img { border-radius: 16px 0 0 16px; }
+
+        .product-card-img-placeholder {
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(135deg, var(--secondary), rgba(255,255,255,0.03));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            flex-shrink: 0;
+        }
+
+        html[dir="rtl"] .product-card-img-placeholder { border-radius: 0 16px 16px 0; }
+        html[dir="ltr"] .product-card-img-placeholder { border-radius: 16px 0 0 16px; }
+
+        .product-card-body {
+            flex: 1;
+            padding: 14px;
+            min-width: 0;
+        }
+
+        .product-badges {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge-featured {
+            background: rgba(212,168,83,0.2);
+            color: var(--primary);
+            border: 1px solid rgba(212,168,83,0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .badge-offer {
+            background: rgba(252,129,129,0.2);
+            color: #fc8181;
+            border: 1px solid rgba(252,129,129,0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .badge-discount {
+            background: rgba(72,187,120,0.2);
+            color: #68d391;
+            border: 1px solid rgba(72,187,120,0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-desc {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .product-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .product-old-price {
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: line-through;
+            margin-top: 1px;
+        }
+
+        .product-meta {
+            display: flex;
+            gap: 8px;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .product-meta span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* ===== Category Group Title ===== */
+        .category-group-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 0 10px;
+            position: sticky;
+            top: 113px;
+            background: var(--bg);
+            z-index: 10;
+        }
+
+        .category-group-title .cat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .category-group-title h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .category-group-title .count {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* ===== Contact Section ===== */
+        .contact-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .contact-section h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .contact-link:hover {
+            background: var(--primary);
+            color: var(--secondary);
+            border-color: var(--primary);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .social-link {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            color: var(--secondary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* ===== WhatsApp Button ===== */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 25px;
+            z-index: 200;
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 26px;
+            text-decoration: none;
+            box-shadow: 0 5px 20px rgba(37,211,102,0.5);
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        html[dir="rtl"] .whatsapp-btn { left: 20px; }
+        html[dir="ltr"] .whatsapp-btn { right: 20px; }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(37,211,102,0.7);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(37,211,102,0); }
+            100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+        }
+
+        /* ===== Product Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 300;
+            display: none;
+            align-items: flex-end;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal-sheet {
+            background: var(--secondary);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--card-border);
+            border-radius: 10px;
+            margin: 12px auto 0;
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .modal-body { padding: 20px; }
+
+        .modal-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .modal-price {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .modal-old-price {
+            font-size: 14px;
+            color: var(--muted);
+            text-decoration: line-through;
+            margin-top: 3px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        html[dir="rtl"] .modal-close { left: 15px; }
+        html[dir="ltr"] .modal-close { right: 15px; }
+
+        .modal-close:hover { background: rgba(255,255,255,0.2); }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 20px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        /* ===== Animations ===== */
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Search Results ===== */
+        .search-results-count {
+            font-size: 13px;
+            color: var(--muted);
+            padding: 10px 0 5px;
+        }
+
+        /* ===== No Image ===== */
+        .no-img { font-size: 36px; }
+    </style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+    {% if settings.cover_image %}
+        <div class="hero-bg"
+             style="background-image:url('{{ get_image_url(settings.cover_image) }}');">
+        </div>
+    {% endif %}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        {% if settings.logo %}
+            <img src="{{ get_image_url(settings.logo) }}"
+                 class="restaurant-logo" alt="logo">
+        {% else %}
+            <div class="logo-placeholder">🍽️</div>
+        {% endif %}
+
+        <h1 class="restaurant-name">
+            {{ settings.name_ar if lang == 'ar' else settings.name_en }}
+        </h1>
+
+        {% if settings.description_ar or settings.description_en %}
+        <p class="restaurant-desc">
+            {{ settings.description_ar if lang == 'ar' else settings.description_en }}
+        </p>
+        {% endif %}
+
+        {% if settings.is_open %}
+            <span class="status-badge status-open">
+                <span style="width:7px;height:7px;border-radius:50%;background:#68d391;display:inline-block;"></span>
+                {{ 'مفتوح الآن' if lang == 'ar' else 'Open Now' }}
+            </span>
+        {% else %}
+            <span class="status-badge status-closed">
+                <span style="width:7px;height:7px;border-radius:50%;background:#fc8181;display:inline-block;"></span>
+                {{ 'مغلق حالياً' if lang == 'ar' else 'Closed Now' }}
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+    <div class="topbar-inner">
+        <div class="search-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text"
+                   class="search-input"
+                   id="searchInput"
+                   placeholder="{{ 'ابحث عن طبق...' if lang == 'ar' else 'Search for a dish...' }}"
+                   oninput="handleSearch(this.value)">
+        </div>
+        {% if lang == 'ar' %}
+            <a href="?lang=en" class="lang-btn">EN</a>
+        {% else %}
+            <a href="?lang=ar" class="lang-btn">عربي</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ===== CATEGORIES BAR ===== -->
+{% if categories %}
+<div class="categories-bar">
+    <div class="categories-scroll" id="categoriesBar">
+        <button class="cat-btn active" onclick="filterCategory('all', this)">
+            {{ 'الكل' if lang == 'ar' else 'All' }}
+        </button>
+        {% for cat in categories %}
+        <button class="cat-btn" onclick="filterCategory('{{ cat.id }}', this)">
+            {{ cat.icon }} {{ cat.name_ar if lang == 'ar' else cat.name_en }}
+        </button>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="main-content" id="mainContent">
+
+    <!-- Featured Products -->
+    {% if featured_products and not is_search|default(false) %}
+    <div id="featuredSection">
+        <div class="section-title">
+            <h2>⭐ {{ 'المميزة' if lang == 'ar' else 'Featured' }}</h2>
+            <div class="line"></div>
+            <span class="section-badge">{{ featured_products|length }}</span>
+        </div>
+        <div class="featured-scroll">
+            {% for product in featured_products %}
+            <div class="featured-card fade-in" onclick="openModal({{ product.id }})">
+                {% if product.image %}
+                    <img src="{{ get_image_url(product.image) }}" alt="{{ product.name_ar }}">
+                {% else %}
+                    <div class="featured-card-img-placeholder">🍽️</div>
+                {% endif %}
+                <div class="featured-card-body">
+                    <div class="featured-card-name">
+                        {{ product.name_ar if lang == 'ar' else product.name_en }}
+                    </div>
+                    <div class="featured-card-price">
+                        {% if settings.show_prices %}
+                            {{ "%.2f"|format(product.price) }}
+                            {{ settings.currency if lang == 'ar' else settings.currency_en }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Daily Offers -->
+    {% if daily_offers and not is_search|default(false) %}
+    <div id="offersSection">
+        <div class="section-title">
+            <h2>🔥 {{ 'عروض اليوم' if lang == 'ar' else 'Daily Offers' }}</h2>
+            <div class="line"></div>
+            <span class="section-badge" style="background:linear-gradient(135deg,#fc8181,#e53e3e);color:#fff;">
+                {{ daily_offers|length }}
+            </span>
+        </div>
+        <div class="products-grid">
+            {% for product in daily_offers %}
+            <div class="product-card fade-in" onclick="openModal({{ product.id }})">
+                {% if product.image %}
+                    <img src="{{ get_image_url(product.image) }}"
+                         class="product-card-img" alt="{{ product.name_ar }}">
+                {% else %}
+                    <div class="product-card-img-placeholder">🍽️</div>
+                {% endif %}
+                <div class="product-card-body">
+                    <div class="product-badges">
+                        <span class="badge-offer">🔥 {{ 'عرض' if lang == 'ar' else 'Offer' }}</span>
+                        {% if product.has_discount() %}
+                            <span class="badge-discount">-{{ product.discount_percentage() }}%</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-name">
+                        {{ product.name_ar if lang == 'ar' else product.name_en }}
+                    </div>
+                    {% if product.description_ar or product.description_en %}
+                    <div class="product-desc">
+                        {{ product.description_ar if lang == 'ar' else product.description_en }}
+                    </div>
+                    {% endif %}
+                    <div class="product-footer">
+                        <div>
+                            {% if settings.show_prices %}
+                            <div class="product-price">
+                                {{ "%.2f"|format(product.price) }}
+                                {{ settings.currency if lang == 'ar' else settings.currency_en }}
+                            </div>
+                            {% if product.old_price %}
+                            <div class="product-old-price">
+                                {{ "%.2f"|format(product.old_price) }}
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="product-meta">
+                            {% if product.preparation_time %}
+                            <span><i class="fas fa-clock"></i> {{ product.preparation_time }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- All Products by Category -->
+    <div id="allProductsSection">
+        {% if is_search|default(false) %}
+            <div class="search-results-count">
+                {{ 'نتائج البحث عن' if lang == 'ar' else 'Search results for' }}:
+                "<strong>{{ search_query }}</strong>"
+                ({{ products|length }}
+                {{ 'نتيجة' if lang == 'ar' else 'results' }})
+            </div>
+            <div class="products-grid" id="productsGrid">
+                {% for product in products %}
+                    {% include 'menu/_product_card.html' %}
+                {% endfor %}
+                {% if not products %}
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <p>{{ 'لا توجد نتائج' if lang == 'ar' else 'No results found' }}</p>
+                </div>
+                {% endif %}
+            </div>
+        {% else %}
+            {% set ns = namespace(prev_cat_id=None) %}
+            <div class="products-grid" id="productsGrid">
+            {% for cat in categories %}
+                {% set cat_products = all_products|selectattr('category_id','equalto',cat.id)|list %}
+                {% if cat_products %}
+                <div class="category-group" data-category="{{ cat.id }}">
+                    <div class="category-group-title" id="cat-{{ cat.id }}">
+                        <div class="cat-icon">{{ cat.icon }}</div>
+                        <div>
+                            <h3>{{ cat.name_ar if lang == 'ar' else cat.name_en }}</h3>
+                            <div class="count">
+                                {{ cat_products|length }}
+                                {{ 'صنف' if lang == 'ar' else 'items' }}
+                            </div>
+                        </div>
+                    </div>
+                    {% for product in cat_products %}
+                    <div class="product-card fade-in" onclick="openModal({{ product.id }})">
+                        {% if product.image %}
+                            <img src="{{ get_image_url(product.image) }}"
+                                 class="product-card-img" alt="{{ product.name_ar }}">
+                        {% else %}
+                            <div class="product-card-img-placeholder">🍽️</div>
+                        {% endif %}
+                        <div class="product-card-body">
+                            <div class="product-badges">
+                                {% if product.is_featured %}
+                                    <span class="badge-featured">⭐ {{ 'مميز' if lang == 'ar' else 'Featured' }}</span>
+                                {% endif %}
+                                {% if product.is_daily_offer %}
+                                    <span class="badge-offer">🔥 {{ 'عرض' if lang == 'ar' else 'Offer' }}</span>
+                                {% endif %}
+                                {% if product.has_discount() %}
+                                    <span class="badge-discount">-{{ product.discount_percentage() }}%</span>
+                                {% endif %}
+                            </div>
+                            <div class="product-name">
+                                {{ product.name_ar if lang == 'ar' else product.name_en }}
+                            </div>
+                            {% if product.description_ar or product.description_en %}
+                            <div class="product-desc">
+                                {{ product.description_ar if lang == 'ar' else product.description_en }}
+                            </div>
+                            {% endif %}
+                            <div class="product-footer">
+                                <div>
+                                    {% if settings.show_prices %}
+                                    <div class="product-price">
+                                        {{ "%.2f"|format(product.price) }}
+                                        {{ settings.currency if lang == 'ar' else settings.currency_en }}
+                                    </div>
+                                    {% if product.old_price %}
+                                    <div class="product-old-price">
+                                        {{ "%.2f"|format(product.old_price) }}
+                                    </div>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                                <div class="product-meta">
+                                    {% if product.calories %}
+                                    <span><i class="fas fa-fire-alt"></i> {{ product.calories }}</span>
+                                    {% endif %}
+                                    {% if product.preparation_time %}
+                                    <span><i class="fas fa-clock"></i> {{ product.preparation_time }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Contact Section -->
+    {% if settings.phone or settings.whatsapp or settings.address_ar %}
+    <div class="contact-section">
+        <h3>📍 {{ 'تواصل معنا' if lang == 'ar' else 'Contact Us' }}</h3>
+        <div class="contact-links">
+            {% if settings.phone %}
+            <a href="tel:{{ settings.phone }}" class="contact-link">
+                <i class="fas fa-phone"></i>
+                {{ settings.phone }}
+            </a>
+            {% endif %}
+            {% if settings.whatsapp %}
+            <a href="https://wa.me/{{ settings.whatsapp|replace('+','') }}"
+               target="_blank" class="contact-link" style="color:#68d391;">
+                <i class="fab fa-whatsapp"></i>
+                WhatsApp
+            </a>
+            {% endif %}
+            {% if settings.address_ar %}
+            <div class="contact-link">
+                <i class="fas fa-map-marker-alt"></i>
+                {{ settings.address_ar if lang == 'ar' else settings.address_en }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Social Links -->
+        <div class="social-links">
+            {% if settings.facebook_url %}
+            <a href="{{ settings.facebook_url }}" target="_blank" class="social-link">
+                <i class="fab fa-facebook-f"></i>
+            </a>
+            {% endif %}
+            {% if settings.instagram_url %}
+            <a href="{{ settings.instagram_url }}" target="_blank" class="social-link">
+                <i class="fab fa-instagram"></i>
+            </a>
+            {% endif %}
+            {% if settings.twitter_url %}
+            <a href="{{ settings.twitter_url }}" target="_blank" class="social-link">
+                <i class="fab fa-twitter"></i>
+            </a>
+            {% endif %}
+            {% if settings.tiktok_url %}
+            <a href="{{ settings.tiktok_url }}" target="_blank" class="social-link">
+                <i class="fab fa-tiktok"></i>
+            </a>
+            {% endif %}
+            {% if settings.snapchat_url %}
+            <a href="{{ settings.snapchat_url }}" target="_blank" class="social-link">
+                <i class="fab fa-snapchat"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="footer">
+        {{ settings.name_ar if lang == 'ar' else settings.name_en }} &copy; 2024
+        <br>
+        <span style="color:var(--primary);">Powered by Restaurant Menu System</span>
+    </div>
+</div>
+
+<!-- ===== WhatsApp Floating Button ===== -->
+{% if settings.show_whatsapp_button and settings.whatsapp %}
+<a href="https://wa.me/{{ settings.whatsapp|replace('+','') }}"
+   target="_blank" class="whatsapp-btn" title="تواصل عبر واتساب">
+    <i class="fab fa-whatsapp"></i>
+</a>
+{% endif %}
+
+<!-- ===== Product Modal ===== -->
+<div class="modal-overlay" id="productModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal-sheet" id="modalSheet">
+        <div class="modal-handle"></div>
+        <div style="position:relative;">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Data for JS -->
+<script>
+const LANG = '{{ lang }}';
+const CURRENCY = '{{ settings.currency if lang == "ar" else settings.currency_en }}';
+const SHOW_PRICES = {{ 'true' if settings.show_prices else 'false' }};
+
+// All products data
+const productsData = {
+    {% for cat in categories %}
+        {% for product in all_products %}
+            {% if product.category_id == cat.id %}
+            {{ product.id }}: {
+                id: {{ product.id }},
+                name: "{{ product.name_ar if lang == 'ar' else product.name_en }}",
+                name_en: "{{ product.name_en }}",
+                name_ar: "{{ product.name_ar }}",
+                description: "{{ (product.description_ar if lang == 'ar' else product.description_en) or '' }}",
+                price: {{ product.price }},
+                old_price: {{ product.old_price or 'null' }},
+                image: "{{ get_image_url(product.image) if product.image else '' }}",
+                is_featured: {{ 'true' if product.is_featured else 'false' }},
+                is_daily_offer: {{ 'true' if product.is_daily_offer else 'false' }},
+                has_discount: {{ 'true' if product.has_discount() else 'false' }},
+                discount_pct: {{ product.discount_percentage() }},
+                calories: "{{ product.calories or '' }}",
+                prep_time: "{{ product.preparation_time or '' }}",
+                category: "{{ (product.category.name_ar if lang == 'ar' else product.category.name_en) }}",
+                category_icon: "{{ product.category.icon }}",
+            },
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+};
+
+// Search function
+function handleSearch(query) {
+    query = query.trim().toLowerCase();
+    const cards = document.querySelectorAll('.product-card');
+    const groups = document.querySelectorAll('.category-group');
+
+    if (!query) {
+        cards.forEach(c => c.style.display = 'flex');
+        groups.forEach(g => g.style.display = 'block');
+        document.querySelectorAll('.category-group-title').forEach(t => t.style.display = 'flex');
+        document.getElementById('featuredSection') && (document.getElementById('featuredSection').style.display = 'block');
+        document.getElementById('offersSection') && (document.getElementById('offersSection').style.display = 'block');
+        return;
+    }
+
+    document.getElementById('featuredSection') && (document.getElementById('featuredSection').style.display = 'none');
+    document.getElementById('offersSection') && (document.getElementById('offersSection').style.display = 'none');
+
+    groups.forEach(group => {
+        const cards = group.querySelectorAll('.product-card');
+        let hasVisible = false;
+        cards.forEach(card => {
+            const name = card.querySelector('.product-name')?.textContent.toLowerCase() || '';
+            const desc = card.querySelector('.product-desc')?.textContent.toLowerCase() || '';
+            if (name.includes(query) || desc.includes(query)) {
+                card.style.display = 'flex';
+                hasVisible = true;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        group.style.display = hasVisible ? 'block' : 'none';
+    });
+}
+
+// Filter by category
+function filterCategory(catId, btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const groups = document.querySelectorAll('.category-group');
+
+    if (catId === 'all') {
+        groups.forEach(g => g.style.display = 'block');
+        document.getElementById('featuredSection') && (document.getElementById('featuredSection').style.display = 'block');
+        document.getElementById('offersSection') && (document.getElementById('offersSection').style.display = 'block');
+        return;
+    }
+
+    document.getElementById('featuredSection') && (document.getElementById('featuredSection').style.display = 'none');
+    document.getElementById('offersSection') && (document.getElementById('offersSection').style.display = 'none');
+
+    groups.forEach(g => {
+        g.style.display = g.dataset.category === catId ? 'block' : 'none';
+    });
+
+    // Scroll to category
+    const catEl = document.getElementById('cat-' + catId);
+    if (catEl) {
+        setTimeout(() => {
+            catEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+}
+
+// Open Product Modal
+function openModal(productId) {
+    const p = productsData[productId];
+    if (!p) return;
+
+    let html = '';
+
+    if (p.image) {
+        html += `<img src="${p.image}" class="modal-img" alt="${p.name}">`;
+    } else {
+        html += `<div style="width:100%;height:160px;background:linear-gradient(135deg,var(--secondary),var(--bg));display:flex;align-items:center;justify-content:center;font-size:60px;">🍽️</div>`;
+    }
+
+    html += `<div class="modal-body">`;
+
+    // Badges
+    html += `<div class="product-badges" style="margin-bottom:10px;">`;
+    if (p.is_featured) html += `<span class="badge-featured">⭐ ${LANG==='ar'?'مميز':'Featured'}</span>`;
+    if (p.is_daily_offer) html += `<span class="badge-offer">🔥 ${LANG==='ar'?'عرض يومي':'Daily Offer'}</span>`;
+    if (p.has_discount) html += `<span class="badge-discount">-${p.discount_pct}%</span>`;
+    html += `</div>`;
+
+    html += `<div class="modal-name">${p.name}</div>`;
+
+    if (p.description) {
+        html += `<div class="modal-desc">${p.description}</div>`;
+    }
+
+    // Category
+    html += `<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        ${p.category_icon} ${p.category}
+    </div>`;
+
+    // Meta
+    if (p.calories || p.prep_time) {
+        html += `<div class="product-meta" style="margin-bottom:15px;font-size:12px;">`;
+        if (p.calories) html += `<span><i class="fas fa-fire-alt" style="color:var(--primary);"></i> ${p.calories}</span>`;
+        if (p.prep_time) html += `<span style="margin-${LANG==='ar'?'right':'left'}:15px;"><i class="fas fa-clock" style="color:var(--primary);"></i> ${p.prep_time}</span>`;
+        html += `</div>`;
+    }
+
+    // Price
+    if (SHOW_PRICES) {
+        html += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">`;
+        html += `<div class="modal-price">${p.price.toFixed(2)} ${CURRENCY}</div>`;
+        if (p.old_price) {
+            html += `<div class="modal-old-price">${p.old_price.toFixed(2)} ${CURRENCY}</div>`;
+        }
+        html += `</div>`;
+    }
+
+    html += `</div>`;
+
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('productModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    document.getElementById('productModal').classList.remove('show');
+    document.body.style.overflow = '';
+}
+
+function closeModalOnOverlay(event) {
+    if (event.target === document.getElementById('productModal')) {
+        closeModal();
+    }
+}
+
+// Close modal with ESC
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>

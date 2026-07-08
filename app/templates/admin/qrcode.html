@@ -1,0 +1,133 @@
+{% extends "admin/base.html" %}
+{% block title %}QR Code المطعم{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-1 fw-bold">QR Code المطعم</h5>
+        <p class="text-muted mb-0" style="font-size:13px;">
+            امسح الكود لزيارة صفحة المنيو
+        </p>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-6">
+        <div class="card text-center">
+            <div class="card-header">
+                <i class="fas fa-qrcode me-2 text-primary"></i>
+                QR Code الخاص بمطعمك
+            </div>
+            <div class="card-body p-5">
+                {% if qr_path %}
+                    <div class="mb-4" style="background:#fff;padding:20px;border-radius:16px;display:inline-block;box-shadow:0 5px 20px rgba(0,0,0,0.1);">
+                        <img src="/static/uploads/{{ qr_path }}"
+                             alt="QR Code"
+                             style="width:220px;height:220px;">
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-muted mb-2" style="font-size:13px;">رابط المنيو:</p>
+                        <div class="input-group" style="max-width:400px;margin:0 auto;">
+                            <input type="text" class="form-control text-center"
+                                   id="menuUrl" value="{{ menu_url }}" readonly
+                                   style="font-size:13px;">
+                            <button class="btn btn-outline-primary" onclick="copyUrl()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{{ url_for('admin.download_qrcode') }}"
+                           class="btn btn-primary px-4">
+                            <i class="fas fa-download me-2"></i>
+                            تحميل QR Code
+                        </a>
+                        <a href="{{ menu_url }}" target="_blank"
+                           class="btn btn-outline-success px-4">
+                            <i class="fas fa-external-link-alt me-2"></i>
+                            فتح المنيو
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-muted py-4">
+                        <i class="fas fa-exclamation-circle fa-3x mb-3" style="opacity:0.3;"></i>
+                        <p>حدث خطأ في توليد QR Code</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2 text-info"></i>
+                تعليمات الاستخدام
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex flex-column gap-4">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#D4A853,#f0c070);display:flex;align-items:center;justify-content:center;color:#1a1a2e;font-weight:800;flex-shrink:0;">
+                            1
+                        </div>
+                        <div>
+                            <div class="fw-bold mb-1">حمّل QR Code</div>
+                            <p class="text-muted mb-0" style="font-size:13px;">
+                                اضغط على زر "تحميل QR Code" للحصول على الصورة بجودة عالية
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#48bb78,#38a169);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0;">
+                            2
+                        </div>
+                        <div>
+                            <div class="fw-bold mb-1">اطبعه وضعه في مطعمك</div>
+                            <p class="text-muted mb-0" style="font-size:13px;">
+                                اطبع QR Code على الطاولات أو اللافتات أو قوائم الطعام الورقية
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0;">
+                            3
+                        </div>
+                        <div>
+                            <div class="fw-bold mb-1">العملاء يمسحون ويشوفون المنيو</div>
+                            <p class="text-muted mb-0" style="font-size:13px;">
+                                العملاء يمسحون QR Code بكاميرا هاتفهم ويشوفون المنيو فوراً
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#fc8181,#e53e3e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0;">
+                            4
+                        </div>
+                        <div>
+                            <div class="fw-bold mb-1">حدّث المنيو في أي وقت</div>
+                            <p class="text-muted mb-0" style="font-size:13px;">
+                                أي تعديل في لوحة التحكم يظهر فوراً بدون تغيير QR Code
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyUrl() {
+    const input = document.getElementById('menuUrl');
+    input.select();
+    navigator.clipboard.writeText(input.value).then(() => {
+        showToast('تم نسخ الرابط ✅', 'success');
+    });
+}
+</script>
+{% endblock %}

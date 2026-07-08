@@ -1,0 +1,226 @@
+{% extends "admin/base.html" %}
+
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+
+<!-- Stats Grid -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-gradient-gold">
+            <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+            <div class="stat-number">{{ total_categories }}</div>
+            <div class="stat-label">إجمالي الأقسام</div>
+            <small style="opacity:0.8; font-size:11px;">
+                {{ active_categories }} قسم نشط
+            </small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-gradient-blue">
+            <div class="stat-icon"><i class="fas fa-utensils"></i></div>
+            <div class="stat-number">{{ total_products }}</div>
+            <div class="stat-label">إجمالي المنتجات</div>
+            <small style="opacity:0.8; font-size:11px;">
+                {{ available_products }} منتج متاح
+            </small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-gradient-green">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-number">{{ featured_products }}</div>
+            <div class="stat-label">المنتجات المميزة</div>
+            <small style="opacity:0.8; font-size:11px;">
+                Featured Products
+            </small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card bg-gradient-orange">
+            <div class="stat-icon"><i class="fas fa-fire"></i></div>
+            <div class="stat-number">{{ daily_offers }}</div>
+            <div class="stat-label">العروض اليومية</div>
+            <small style="opacity:0.8; font-size:11px;">
+                Daily Offers
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions + Recent Products -->
+<div class="row g-4">
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-bolt text-warning me-2"></i>
+                إجراءات سريعة
+            </div>
+            <div class="card-body p-3">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>
+                        إضافة منتج جديد
+                    </a>
+                    <a href="{{ url_for('admin.add_category') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-folder-plus me-2"></i>
+                        إضافة قسم جديد
+                    </a>
+                    <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-cog me-2"></i>
+                        إعدادات المطعم
+                    </a>
+                    <a href="{{ url_for('admin.qrcode_page') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-qrcode me-2"></i>
+                        تحميل QR Code
+                    </a>
+                    <a href="{{ url_for('menu.index') }}" target="_blank" class="btn btn-outline-success">
+                        <i class="fas fa-external-link-alt me-2"></i>
+                        معاينة المنيو
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Products -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-clock text-primary me-2"></i>
+                    آخر المنتجات المضافة
+                </span>
+                <a href="{{ url_for('admin.products') }}" class="btn btn-sm btn-outline-primary">
+                    عرض الكل
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_products %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>القسم</th>
+                                <th>السعر</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in recent_products %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if product.image %}
+                                            <img src="{{ get_image_url(product.image) }}"
+                                                 style="width:40px;height:40px;border-radius:8px;object-fit:cover;">
+                                        {% else %}
+                                            <div style="width:40px;height:40px;border-radius:8px;background:#f0f2f5;display:flex;align-items:center;justify-content:center;">
+                                                🍽️
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <div style="font-weight:600;font-size:13px;">{{ product.name_ar }}</div>
+                                            <div style="font-size:11px;color:#718096;">{{ product.name_en }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-size:13px;">
+                                        {{ product.category.icon }} {{ product.category.name_ar }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong style="color:#D4A853;">
+                                        {{ "%.2f"|format(product.price) }}
+                                        {{ settings.currency }}
+                                    </strong>
+                                </td>
+                                <td>
+                                    {% if product.is_available %}
+                                        <span class="badge badge-available px-2 py-1" style="border-radius:20px;font-size:11px;">
+                                            ✅ متاح
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-unavailable px-2 py-1" style="border-radius:20px;font-size:11px;">
+                                            ❌ غير متاح
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-box-open fa-3x mb-3" style="opacity:0.3;"></i>
+                    <p>لا توجد منتجات بعد</p>
+                    <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary btn-sm">
+                        إضافة أول منتج
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Restaurant Status -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle text-info me-2"></i>
+                معلومات المطعم
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3 text-center">
+                        {% if settings and settings.logo %}
+                            <img src="{{ get_image_url(settings.logo) }}"
+                                 style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #D4A853;">
+                        {% else %}
+                            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#D4A853,#f0c070);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto;">
+                                🍽️
+                            </div>
+                        {% endif %}
+                        <div class="mt-2 fw-bold">{{ settings.name_ar }}</div>
+                        <div class="text-muted" style="font-size:12px;">{{ settings.name_en }}</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted mb-1" style="font-size:12px;">الهاتف</div>
+                        <div class="fw-600">{{ settings.phone or 'غير محدد' }}</div>
+                        <div class="text-muted mb-1 mt-2" style="font-size:12px;">واتساب</div>
+                        <div class="fw-600">{{ settings.whatsapp or 'غير محدد' }}</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted mb-1" style="font-size:12px;">العنوان</div>
+                        <div class="fw-600">{{ settings.address_ar or 'غير محدد' }}</div>
+                        <div class="text-muted mb-1 mt-2" style="font-size:12px;">اللغة الافتراضية</div>
+                        <div class="fw-600">{{ 'عربي' if settings.default_language == 'ar' else 'English' }}</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-muted mb-1" style="font-size:12px;">حالة المطعم</div>
+                        {% if settings.is_open %}
+                            <span class="badge bg-success px-3 py-2">🟢 مفتوح</span>
+                        {% else %}
+                            <span class="badge bg-danger px-3 py-2">🔴 مغلق</span>
+                        {% endif %}
+                        <div class="mt-3">
+                            <a href="{{ url_for('admin.settings') }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i>
+                                تعديل الإعدادات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
